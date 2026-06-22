@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101914" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://v3-cinemeta.strem.io https://api.tvmaze.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests" />
+    <title>Kaiju Nights — Liam & Dad's Godzilla Watchlist</title>
+    <link rel="preconnect" href="https://v3-cinemeta.strem.io" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero__art" aria-hidden="true">
+        <span class="sun"></span>
+        <span class="monster">ゴ</span>
+        <span class="city"></span>
+      </div>
+      <div class="hero__copy">
+        <p class="eyebrow">The ultimate father–son watchlist</p>
+        <h1>Kaiju<br /><span>Nights</span></h1>
+        <p class="intro">Every roar. Every era. Two very important opinions.</p>
+        <div class="hero__actions">
+          <button class="primary-button" id="continue-button" type="button">Start with Showa</button>
+          <button class="text-button" id="expand-all" type="button">Expand all eras</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="progress-panel" aria-labelledby="progress-heading">
+        <div>
+          <p class="eyebrow">Mission progress</p>
+          <h2 id="progress-heading">The road to completion</h2>
+        </div>
+        <div class="score-grid">
+          <div class="score">
+            <span class="score__name">Liam</span>
+            <strong id="liam-count">0</strong>
+            <span id="liam-total">of 0 watched</span>
+          </div>
+          <div class="score">
+            <span class="score__name">Dad</span>
+            <strong id="dad-count">0</strong>
+            <span id="dad-total">of 0 watched</span>
+          </div>
+          <div class="score score--together">
+            <span class="score__name">Together</span>
+            <strong id="together-count">0</strong>
+            <span>shared victories</span>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true"><span id="progress-bar"></span></div>
+        <div class="backup-tools" aria-labelledby="backup-heading">
+          <div>
+            <strong id="backup-heading">Protect the mission log</strong>
+            <span id="backup-status" role="status">Save a copy or restore one from another browser.</span>
+          </div>
+          <div class="backup-actions">
+            <button id="export-progress" type="button">Save backup</button>
+            <button id="copy-progress" type="button">Copy backup</button>
+            <label class="import-button">
+              Import progress
+              <input id="import-progress" type="file" accept="application/json,.json" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="catalog" aria-labelledby="catalog-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Classified archives</p>
+            <h2 id="catalog-heading">Choose an era</h2>
+          </div>
+          <p>Open an era, then open any title for its poster, story, and checkboxes.</p>
+        </div>
+        <div class="filters" aria-label="Filter the watchlist">
+          <div class="filter-group">
+            <span class="filter-label">Watch status</span>
+            <div class="filter-buttons" id="status-filters">
+              <button type="button" data-status="all" aria-pressed="true">All</button>
+              <button type="button" data-status="unwatched" aria-pressed="false">Unwatched</button>
+              <button type="button" data-status="liam" aria-pressed="false">Liam needs</button>
+              <button type="button" data-status="dad" aria-pressed="false">Dad needs</button>
+              <button type="button" data-status="together" aria-pressed="false">Together</button>
+            </div>
+          </div>
+          <label class="format-filter">
+            <span class="filter-label">Format</span>
+            <select id="format-filter">
+              <option value="all">All media</option>
+              <option value="movie">Movies</option>
+              <option value="tv">TV shows</option>
+            </select>
+          </label>
+          <button class="clear-filters" id="clear-filters" type="button" hidden>Clear filters</button>
+          <button class="picker-button" id="pick-title" type="button">
+            <span aria-hidden="true">✦</span> Pick tonight’s title
+          </button>
+        </div>
+        <div class="picker-result" id="picker-result" role="status" hidden>
+          <div>
+            <span class="picker-result__label">Tonight’s kaiju transmission</span>
+            <strong id="picker-title"></strong>
+            <span id="picker-meta"></span>
+          </div>
+          <div class="picker-result__actions">
+            <button id="open-pick" type="button">Open pick</button>
+            <button id="pick-again" type="button">Pick again</button>
+          </div>
+        </div>
+        <div id="era-list" class="era-list"></div>
+        <div class="empty-state" id="empty-state" hidden>
+          <strong>No kaiju detected.</strong>
+          <span>Try a different filter combination.</span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>KAJU-01</span>
+      <p>Built for monster marathons, blanket forts, and responsible levels of roaring.</p>
+    </footer>
+
+    <template id="era-template">
+      <details class="era">
+        <summary class="era__summary">
+          <span class="era__number"></span>
+          <span class="era__title-group">
+            <img class="era__silhouette" alt="" />
+            <span class="era__title-copy">
+              <strong class="era__title"></strong>
+              <span class="era__years"></span>
+            </span>
+          </span>
+          <span class="era__count"></span>
+          <span class="era__chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="era__body">
+          <p class="era__description"></p>
+          <div class="title-list"></div>
+        </div>
+      </details>
+    </template>
+
+    <template id="title-template">
+      <details class="title-card">
+        <summary class="title-card__summary">
+          <span class="title-card__year"></span>
+          <span class="title-card__heading">
+            <strong class="title-card__name"></strong>
+            <span class="title-card__kind"></span>
+          </span>
+          <span class="mini-checks" aria-hidden="true"></span>
+          <span class="title-card__plus" aria-hidden="true"></span>
+        </summary>
+        <div class="title-card__content">
+          <div class="poster-wrap">
+            <img class="poster" alt="" loading="lazy" />
+            <div class="poster-fallback" aria-hidden="true"><span>G</span></div>
+          </div>
+          <div class="title-card__details">
+            <div class="title-card__meta"></div>
+            <p class="title-card__description"></p>
+            <a class="imdb-link" target="_blank" rel="noreferrer">View on IMDb <span>↗</span></a>
+            <fieldset class="watchers">
+              <legend>Who has seen it?</legend>
+              <label class="watcher watcher--liam">
+                <input type="checkbox" data-viewer="liam" data-level="title" />
+                <span class="custom-check"></span><span>Liam</span>
+              </label>
+              <label class="watcher watcher--dad">
+                <input type="checkbox" data-viewer="dad" data-level="title" />
+                <span class="custom-check"></span><span>Dad</span>
+              </label>
+            </fieldset>
+          </div>
+            <section class="episodes" hidden>
+              <details class="episode-drawer">
+                <summary>
+                  <span>Episode checklist</span>
+                  <span class="episode-count"></span>
+                  <span class="episode-arrow" aria-hidden="true"></span>
+                </summary>
+                <p class="episode-note">Checking the series above marks every episode for that person.</p>
+                <div class="episode-list" aria-live="polite"></div>
+              </details>
+            </section>
+        </div>
+      </details>
+    </template>
+  </body>
+</html>
